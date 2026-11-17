@@ -1,8 +1,14 @@
-// Datos en memoria que simulan la API REST corporativa de WebStrategy S.A.C.
+// Datos semilla que simulan la API REST corporativa de WebStrategy S.A.C.
+// Solo se usan la primera vez: luego la base se guarda y se lee de AsyncStorage (ver mockServer).
+
+// Las contraseñas se guardan como hash SHA-256, nunca en texto plano. Este es el hash de "123456".
+const PASS = '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92';
+
 export const users = [
-  { id: 1, name: 'Ana Rojas', email: 'ana.rojas@webstrategy.pe', password: '123456', role: 'LEADER', phone: '987654321', photo: null, notifications: true },
-  { id: 2, name: 'Luis Paredes', email: 'luis.paredes@webstrategy.pe', password: '123456', role: 'MEMBER', phone: '999111222', photo: null, notifications: true },
-  { id: 3, name: 'Carla Meza', email: 'carla.meza@webstrategy.pe', password: '123456', role: 'MEMBER', phone: '999333444', photo: null, notifications: true },
+  { id: 1, name: 'Ana Rojas', email: 'ana.rojas@webstrategy.pe', password: PASS, role: 'LEADER', phone: '987654321', photo: null, notifications: true, active: true },
+  { id: 2, name: 'Luis Paredes', email: 'luis.paredes@webstrategy.pe', password: PASS, role: 'MEMBER', phone: '999111222', photo: null, notifications: true, active: true },
+  { id: 3, name: 'Carla Meza', email: 'carla.meza@webstrategy.pe', password: PASS, role: 'MEMBER', phone: '999333444', photo: null, notifications: true, active: true },
+  { id: 4, name: 'Diego Salas', email: 'admin@webstrategy.pe', password: PASS, role: 'ADMIN', phone: '999555666', photo: null, notifications: true, active: true },
 ];
 
 export const projects = [
