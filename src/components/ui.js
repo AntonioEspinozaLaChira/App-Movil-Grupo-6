@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, StyleSheet, Image } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, StyleSheet, Image, Alert, Platform } from 'react-native';
 import { colors, statusMeta } from '../theme';
 
 export function Button({ title, onPress, loading, variant = 'primary', style, disabled }) {
@@ -66,6 +66,26 @@ export function Avatar({ name = '?', photo, size = 40 }) {
   );
 }
 
+// Selector de una opción (o varias si `value` es un arreglo). options: [[clave, etiqueta], ...]
+export function Chips({ options, value, onChange, style }) {
+  const on = (k) => (Array.isArray(value) ? value.includes(k) : value === k);
+  return (
+    <View style={[{ flexDirection: 'row', flexWrap: 'wrap' }, style]}>
+      {options.map(([k, l]) => (
+        <TouchableOpacity key={String(k)} onPress={() => onChange(k)} style={[s.chip, on(k) && s.chipOn]} accessibilityRole="button" accessibilityState={{ selected: on(k) }}>
+          <Text style={{ color: on(k) ? '#fff' : colors.text, fontSize: 12, fontWeight: '600' }}>{l}</Text>
+        </TouchableOpacity>
+      ))}
+    </View>
+  );
+}
+
+// Alert.alert con botones no funciona en web: ahí se usa window.confirm.
+export function confirm(title, message, onOk) {
+  if (Platform.OS === 'web') { if (window.confirm(`${title}\n\n${message}`)) onOk(); return; }
+  Alert.alert(title, message, [{ text: 'Cancelar', style: 'cancel' }, { text: 'Sí, continuar', style: 'destructive', onPress: onOk }]);
+}
+
 export function Center({ children }) {
   return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg }}>{children}</View>;
 }
@@ -82,6 +102,8 @@ const s = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: 8, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: colors.border },
   pill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4, alignSelf: 'flex-start' },
   pillText: { fontSize: 10, fontWeight: '700', letterSpacing: 0.5 },
+  chip: { paddingVertical: 7, paddingHorizontal: 11, borderRadius: 16, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.border, marginRight: 6, marginBottom: 6 },
+  chipOn: { backgroundColor: colors.navy, borderColor: colors.navy },
   track: { height: 5, backgroundColor: '#e3e7ee', borderRadius: 3, overflow: 'hidden' },
   fill: { height: 5, backgroundColor: colors.blue },
 });
