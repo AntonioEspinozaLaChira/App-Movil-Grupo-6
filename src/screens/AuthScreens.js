@@ -59,7 +59,7 @@ export function LoginScreen({ navigation }) {
       )}
       <TouchableOpacity onPress={() => navigation.navigate('Forgot')} style={s.link}><Text style={s.linkText}>¿Olvidaste tu contraseña?</Text></TouchableOpacity>
       <TouchableOpacity onPress={() => navigation.navigate('Register')} style={s.link}><Text style={s.linkText}>Crear una cuenta</Text></TouchableOpacity>
-      <Text style={s.hint}>Demo: ana.rojas@webstrategy.pe / 123456 (Jefe de proyecto){'\n'}luis.paredes@webstrategy.pe / 123456 (Miembro)</Text>
+      <Text style={s.hint}>Demo: ana.rojas@webstrategy.pe / 123456 (Jefe de proyecto){'\n'}luis.paredes@webstrategy.pe / 123456 (Colaborador){'\n'}admin@webstrategy.pe / 123456 (Administrador)</Text>
     </AuthShell>
   );
 }

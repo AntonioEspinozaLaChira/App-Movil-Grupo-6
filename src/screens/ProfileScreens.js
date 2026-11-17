@@ -4,9 +4,8 @@ import * as ImagePicker from 'expo-image-picker';
 import { Button, Input, Card, Avatar } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../api';
+import { can, roleName } from '../permissions';
 import { colors } from '../theme';
-
-const roleName = { LEADER: 'Jefe de proyecto', MEMBER: 'Colaborador / miembro' };
 
 export function ProfileScreen({ navigation }) {
   const { user, signOut } = useAuth();
@@ -30,6 +29,7 @@ export function ProfileScreen({ navigation }) {
         <Text style={s.k}>SESIÓN</Text>
         <Text style={s.v}>Token JWT · cifrado en el dispositivo (Keychain / Keystore)</Text>
       </Card>
+      {can(user, 'manageUsers') && <Button title="Gestión de usuarios" style={{ marginBottom: 10, backgroundColor: colors.navy }} onPress={() => navigation.navigate('Users')} />}
       <Button title="Editar perfil" onPress={() => navigation.navigate('EditProfile')} />
       <Button title="Cambiar contraseña" variant="secondary" style={{ marginTop: 10 }} onPress={() => navigation.navigate('ChangePassword')} />
       <Button title="Cerrar sesión" variant="secondary" style={{ marginTop: 10 }} onPress={signOut} />

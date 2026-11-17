@@ -4,6 +4,7 @@ import { Card, ProgressBar, Loading } from '../components/ui';
 import { useApi } from '../hooks';
 import { api } from '../api';
 import { useAuth } from '../context/AuthContext';
+import { roleName } from '../permissions';
 import { colors } from '../theme';
 
 const Metric = ({ n, label, dark }) => (
@@ -24,7 +25,7 @@ export default function DashboardScreen({ navigation }) {
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16 }}
       refreshControl={<RefreshControl refreshing={false} onRefresh={() => { m.reload(); p.reload(); }} />}>
       <Text style={s.hi}>Hola, {user.name.split(' ')[0]}</Text>
-      <Text style={s.role}>{user.role === 'LEADER' ? 'Jefe de proyecto' : 'Colaborador'}</Text>
+      <Text style={s.role}>{roleName[user.role]}</Text>
       {metrics && (
         <>
           <View style={s.grid}>
