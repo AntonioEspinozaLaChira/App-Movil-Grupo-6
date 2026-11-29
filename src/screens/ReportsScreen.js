@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TextInput, RefreshControl, StyleSheet } from 'react-native';
-import { Card, StatusPill, ProgressBar, Loading, Chips } from '../components/ui';
+import { View, Text, ScrollView, TextInput, RefreshControl, Alert, StyleSheet } from 'react-native';
+import { Card, Button, StatusPill, ProgressBar, Loading, Chips } from '../components/ui';
 import { useApi, todayLocal } from '../hooks';
 import { api } from '../api';
+import { useAuth } from '../context/AuthContext';
+import { exportReportPdf } from '../reportPdf';
 import { colors, statusMeta } from '../theme';
 
 const STATUS = [['ALL', 'Todos'], ...Object.entries(statusMeta).map(([k, m]) => [k, m.label])];
@@ -31,10 +33,12 @@ const Bar = ({ label, n, total, right }) => (
 );
 
 export default function ReportsScreen({ navigation }) {
+  const { user } = useAuth();
   const { data, loading, reload } = useApi(() => api.getAllTasks());
   const [q, setQ] = useState('');
   const [project, setProject] = useState('ALL');
   const [status, setStatus] = useState('ALL');
+  const [exporting, setExporting] = useState(false);
   if (loading) return <Loading />;
 
   const all = data || [];
@@ -50,6 +54,25 @@ export default function ReportsScreen({ navigation }) {
   const overdue = list.filter((t) => t.status !== 'DONE' && t.due && t.due < today).length;
   const hours = list.reduce((sum, t) => sum + (t.hours || 0), 0);
 
+  // Los mismos datos alimentan la pantalla y el PDF exportado.
+  const indicators = [[total, 'TAREAS'], [`${pct(done, total)}%`, 'COMPLETADO'], [overdue, 'VENCIDAS'], [`${hours} h`, 'ESTIMADO']];
+  const sections = [
+    { title: 'TAREAS POR ESTADO', rows: Object.entries(statusMeta).map(([k, m]) => [m.label, list.filter((t) => t.status === k).length, total]) },
+    { title: 'AVANCE POR RESPONSABLE', rows: groupBy(list, (t) => t.assignee.name).map(([name, n, d]) => [name, d, n, `${d} de ${n} hechas`]) },
+    { title: 'TAREAS POR PRIORIDAD', rows: groupBy(list, (t) => t.priority).map(([p, n]) => [p, n, total]) },
+  ];
+
+  const exportPdf = async () => {
+    setExporting(true);
+    try {
+      await exportReportPdf({
+        author: user.name, date: today, indicators, sections, list,
+        filters: [['Proyecto', projects.find(([k]) => k === project)[1]], ['Estado', STATUS.find(([k]) => k === status)[1]], ['Búsqueda', q.trim() || '—']],
+      });
+    } catch (e) { Alert.alert('No se pudo exportar', e.message); }
+    finally { setExporting(false); }
+  };
+
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled"
       refreshControl={<RefreshControl refreshing={false} onRefresh={reload} />}>
@@ -60,25 +83,20 @@ export default function ReportsScreen({ navigation }) {
       <Chips options={STATUS} value={status} onChange={setStatus} style={{ marginBottom: 8 }} />
 
       <View style={{ flexDirection: 'row', marginBottom: 12 }}>
-        {[[total, 'TAREAS'], [`${pct(done, total)}%`, 'COMPLETADO'], [overdue, 'VENCIDAS'], [`${hours} h`, 'ESTIMADO']].map(([n, l]) => (
+        {indicators.map(([n, l]) => (
           <View key={l} style={s.stat}><Text style={s.n}>{n}</Text><Text style={s.l}>{l}</Text></View>
         ))}
       </View>
 
-      <Card>
-        <Text style={s.section}>TAREAS POR ESTADO</Text>
-        {Object.entries(statusMeta).map(([k, m]) => <Bar key={k} label={m.label} n={list.filter((t) => t.status === k).length} total={total} />)}
-      </Card>
-      <Card>
-        <Text style={s.section}>AVANCE POR RESPONSABLE</Text>
-        {groupBy(list, (t) => t.assignee.name).map(([name, n, d]) => <Bar key={name} label={name} n={d} total={n} right={`${d} de ${n} hechas`} />)}
-        {!total && <Text style={s.meta}>Sin datos</Text>}
-      </Card>
-      <Card>
-        <Text style={s.section}>TAREAS POR PRIORIDAD</Text>
-        {groupBy(list, (t) => t.priority).map(([p, n]) => <Bar key={p} label={p} n={n} total={total} />)}
-        {!total && <Text style={s.meta}>Sin datos</Text>}
-      </Card>
+      <Button title="Exportar PDF" onPress={exportPdf} loading={exporting} style={{ marginBottom: 12 }} />
+
+      {sections.map(({ title, rows }) => (
+        <Card key={title}>
+          <Text style={s.section}>{title}</Text>
+          {rows.map(([label, n, of, right]) => <Bar key={label} label={label} n={n} total={of} right={right} />)}
+          {!rows.length && <Text style={s.meta}>Sin datos</Text>}
+        </Card>
+      ))}
 
       <Text style={[s.section, { marginTop: 6 }]}>LISTADO ({total})</Text>
       {list.map((t) => (
