@@ -15,7 +15,13 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "package": "pe.webstrategy.proyectos",
+      "permissions": [
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -25,7 +31,7 @@
       [
         "expo-local-authentication",
         {
-          "faceIDPermission": "Permite usar Face ID para iniciar sesi\u00f3n."
+          "faceIDPermission": "Permite usar Face ID para iniciar sesión."
         }
       ],
       [
@@ -33,7 +39,15 @@
         {
           "photosPermission": "Permite elegir tu foto de perfil."
         }
-      ]
-    ]
+      ],
+      "expo-sharing",
+      "expo-font"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "b5cf985d-06f7-4fe3-a01e-dcf6720d3d8b"
+      }
+    },
+    "owner": "yamito4838"
   }
 }
