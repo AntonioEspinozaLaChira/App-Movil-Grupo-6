@@ -1,4 +1,4 @@
-# WebStrategy Proyectos (Avance 2)
+# WebStrategy Proyectos
 
 App móvil React Native (Expo, JavaScript) para la gestión de proyectos internos de WebStrategy S.A.C.
 
